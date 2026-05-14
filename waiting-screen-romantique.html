@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live bientôt...</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    background: #0d0608;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas#petals {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, rgba(5,1,3,0.88) 100%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    animation: breathe 6s ease-in-out infinite;
+  }
+  .glow-orb.rose {
+    width: 650px; height: 650px;
+    background: #c0405a;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.17;
+  }
+  .glow-orb.gold {
+    width: 320px; height: 320px;
+    background: #d4a84b;
+    top: 28%; left: 62%;
+    animation-delay: 2s;
+    opacity: 0.11;
+  }
+  .glow-orb.deep {
+    width: 400px; height: 400px;
+    background: #7a1a30;
+    bottom: 10%; left: 20%;
+    animation-delay: 4s;
+    opacity: 0.13;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50%       { transform: translate(-50%, -50%) scale(1.15); }
+  }
+  .glow-orb.gold { animation: breatheSimple 6s 2s ease-in-out infinite; }
+  .glow-orb.deep { animation: breatheSimple 7s 4s ease-in-out infinite; }
+  @keyframes breatheSimple {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.12); }
+  }
+
+  .content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ornament {
+    font-size: 12px;
+    color: #c9a96e;
+    letter-spacing: 0.4em;
+    opacity: 0;
+    margin-bottom: 20px;
+    font-weight: 300;
+    animation: fadeUp 1.8s 0.2s ease forwards;
+  }
+
+  .title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 7vw, 84px);
+    font-weight: 400;
+    font-style: italic;
+    color: #f5e8d0;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 80px rgba(201, 169, 110, 0.28);
+    opacity: 0;
+    animation: fadeUp 1.8s 0.5s ease forwards;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(14px, 2.2vw, 21px);
+    font-weight: 300;
+    font-style: italic;
+    color: #c9a96e;
+    letter-spacing: 0.18em;
+    opacity: 0;
+    animation: fadeUp 1.8s 0.8s ease forwards;
+    margin-bottom: 48px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 44px;
+    opacity: 0;
+    animation: fadeUp 1.8s 1.1s ease forwards;
+  }
+  .divider-line {
+    width: 80px;
+    height: 0.5px;
+    background: linear-gradient(to right, transparent, #c9a96e99, #c9a96e);
+  }
+  .divider-line.right {
+    background: linear-gradient(to left, transparent, #c9a96e99, #c9a96e);
+  }
+  .divider-diamond {
+    width: 7px; height: 7px;
+    background: #c9a96e;
+    transform: rotate(45deg);
+    opacity: 0.9;
+  }
+
+  .timer-block {
+    opacity: 0;
+    animation: fadeUp 1.8s 1.4s ease forwards;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 48px;
+  }
+
+  .timer-label {
+    font-size: 11px;
+    letter-spacing: 0.48em;
+    color: #b89060;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+
+  .timer-digits {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(60px, 10vw, 120px);
+    font-weight: 400;
+    color: #f5e8d0;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-shadow: 0 0 50px rgba(201, 169, 110, 0.22);
+  }
+
+  .timer-digits .sep {
+    color: #c9a96e;
+    opacity: 0.55;
+    animation: blink 1s step-start infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:0.55} 50%{opacity:0.12} }
+
+  .progress-wrap {
+    opacity: 0;
+    animation: fadeUp 1.8s 1.7s ease forwards;
+    width: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 1px;
+    background: rgba(201,169,110,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, #c9a96e33, #c9a96e);
+    width: 0%;
+    transition: width 1s linear;
+  }
+
+  .status-text {
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: #a07840;
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+
+  .dots span {
+    display: inline-block;
+    animation: dotPulse 1.4s ease-in-out infinite;
+  }
+  .dots span:nth-child(1) { animation-delay: 0s; }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dotPulse { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .ended-msg {
+    display: none;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 56px);
+    font-style: italic;
+    color: #f5e8d0;
+    text-shadow: 0 0 60px rgba(201,169,110,0.4);
+    animation: fadeUp 1.5s ease forwards;
+  }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="glow-orb rose"></div>
+  <div class="glow-orb gold"></div>
+  <div class="glow-orb deep"></div>
+  <canvas id="petals"></canvas>
+  <div class="vignette"></div>
+
+  <div class="content">
+    <div class="ornament">&#10022; &nbsp; En direct bientôt &nbsp; &#10022;</div>
+    <h1 class="title">Le Live commence</h1>
+    <p class="subtitle">Installez-vous confortablement</p>
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-diamond"></div>
+      <div class="divider-line right"></div>
+    </div>
+    <div class="timer-block" id="timerBlock">
+      <div class="timer-label">Début dans</div>
+      <div class="timer-digits" id="timer">10<span class="sep">:</span>00</div>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-track"><div class="progress-fill" id="pbar"></div></div>
+      <div class="status-text">Patientez <span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+    </div>
+    <div class="ended-msg" id="endedMsg">Je prépare les derniers détails et j'arrive &#9825;</div>
+  </div>
+</div>
+
+<script>
+const TOTAL = 10 * 60;
+let remaining = TOTAL;
+
+function fmt(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return (m < 10 ? '0' + m : m) + ':' + (sec < 10 ? '0' + sec : sec);
+}
+
+function tick() {
+  if (remaining <= 0) {
+    document.getElementById('timerBlock').style.display = 'none';
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('endedMsg').style.display = 'block';
+    return;
+  }
+  remaining--;
+  const parts = fmt(remaining).split(':');
+  document.getElementById('timer').innerHTML = parts[0] + '<span class="sep">:</span>' + parts[1];
+  const pct = ((TOTAL - remaining) / TOTAL) * 100;
+  document.getElementById('pbar').style.width = pct + '%';
+}
+
+setInterval(tick, 1000);
+
+// Pétales animés
+const canvas = document.getElementById('petals');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const COLORS = ['#c0405a','#d4607a','#e8889a','#c9a96e','#f5c8d0','#b03050','#9e2040','#e0a0b0'];
+const count = 60;
+
+const petals = Array.from({length: count}, () => ({
+  x: Math.random() * window.innerWidth,
+  y: Math.random() * window.innerHeight - 100,
+  r: 2.5 + Math.random() * 5.5,
+  color: COLORS[Math.floor(Math.random() * COLORS.length)],
+  vx: -0.12 - Math.random() * 0.28,
+  vy: 0.25 + Math.random() * 0.55,
+  alpha: 0.12 + Math.random() * 0.3,
+  angle: Math.random() * Math.PI * 2,
+  spin: (Math.random() - 0.5) * 0.014,
+  sway: Math.random() * Math.PI * 2,
+  swaySpeed: 0.007 + Math.random() * 0.011,
+  swayAmp: 0.35 + Math.random() * 0.9,
+}));
+
+function drawPetal(p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.angle);
+  ctx.globalAlpha = p.alpha;
+  ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, p.r, p.r * 1.75, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  petals.forEach(p => {
+    p.sway += p.swaySpeed;
+    p.x += p.vx + Math.sin(p.sway) * p.swayAmp * 0.04;
+    p.y += p.vy;
+    p.angle += p.spin;
+    if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+    if (p.x < -20)    { p.x = W + 20; }
+    drawPetal(p);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
